@@ -16,6 +16,7 @@ import SectionTitle from "@/components/ui/SectionTitle";
 import TikTokIcon from "@/components/ui/TikTokIcon";
 import { FloreioCoracao, OrnamentoCoracao } from "@/components/ui/Floreio";
 import { Reveal } from "@/components/ui/Reveal";
+import GaleriaCarrossel from "@/components/ui/GaleriaCarrossel";
 
 // As sete artes de serviço do desenho do dono, na mesma ordem, com os glifos
 // originais do desenho recortados para PNG transparente (public/images/decor).
@@ -61,7 +62,7 @@ function Stars({ n }: { n: number }) {
 
 export default async function Home() {
   const s = await getSettings();
-  const [gallery, reviews] = await Promise.all([getVisibleGallery(8), getPublishedReviews(6)]);
+  const [gallery, reviews] = await Promise.all([getVisibleGallery(12), getPublishedReviews(6)]);
   const instagramDisplay = s.instagram || INSTAGRAM_LINK;
 
   return (
@@ -277,9 +278,9 @@ export default async function Home() {
             />
           </Reveal>
 
-          {/* A Nossa Galeria */}
+          {/* A Nossa Galeria — carrossel (desliza; rodas as fotos visíveis da BD) */}
           <Reveal delay={0.12}>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center justify-center gap-3 sm:justify-start sm:gap-4">
                 <span aria-hidden className="hidden h-px flex-1 bg-malva-soft sm:block" />
                 <h2 className="text-center font-script text-[46px] text-bordo sm:text-[52px]">
@@ -290,23 +291,9 @@ export default async function Home() {
               {(()=>{
                 const fotos: { imageUrl: string; alt: string | null; title?: string | null }[] =
                   gallery.length > 0
-                    ? gallery.slice(0, 4)
+                    ? gallery
                     : FOTOS_EXEMPLO_GALERIA;
-                return (
-                  <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
-                    {fotos.map((img) => (
-                      <div key={img.imageUrl} className="group relative aspect-square overflow-hidden rounded-xl bg-casca ring-1 ring-malva-soft/60 transition hover:ring-dourado/60">
-                        <Image
-                          src={img.imageUrl}
-                          alt={img.alt || img.title || "Trabalho da Carmix Nails"}
-                          fill
-                          sizes="(max-width: 640px) 25vw, 15vw"
-                          className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                );
+                return <GaleriaCarrossel fotos={fotos} />;
               })()}
             <div className="mt-5 flex justify-center">
                 <Link
