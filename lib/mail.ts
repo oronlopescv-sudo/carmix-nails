@@ -249,6 +249,48 @@ export async function mailBookingCancelled(appt: ApptFull, reason: string | null
   });
 }
 
+// ── Publicidade (novidades da Carmix) ────────────────────────────────────────
+
+const FOOTER_PUBLICIDADE =
+  "Recebeu este e-mail porque fez uma marcação na Carmix Nails. " +
+  "Não quer receber novidades? Responda a este e-mail e deixamos de enviar.";
+
+/** Mensagem de publicidade escrita no painel, num cliente. */
+export async function mailPublicidade(to: string, subject: string, message: string): Promise<MailResult> {
+  const s = await getSettings();
+  const body = `
+    <p>${nl2br(escapeHtml(message))}</p>
+    <p style="margin-top:18px;">Marque o seu próximo momento em
+      <a href="${siteUrl()}/agendar" style="color:${COLORS.malva};">${siteUrl()}/agendar</a></p>
+    <p>Até breve,<br><strong>${escapeHtml(s.ownerName)}</strong> — ${escapeHtml(s.brandName)}</p>`;
+  return sendEmail({
+    to,
+    subject: `${s.brandName} — ${subject}`,
+    html: emailShell(subject, body, FOOTER_PUBLICIDADE),
+  });
+}
+
+/** Prévia da campanha enviada só ao e-mail da Carmix antes do envio na massa. */
+export async function mailPublicidadePreview(to: string, subject: string, message: string): Promise<MailResult> {
+  const s = await getSettings();
+  const body = `
+    <p style="font-family:Arial,Helvetica,sans-serif;font-size:12px;color:${COLORS.malva};border:1px solid ${COLORS.nude};border-radius:8px;padding:10px 12px;">
+      Prévia de teste — ainda não foi enviada a nenhuma cliente.</p>
+    <p>${nl2br(escapeHtml(message))}</p>
+    <p style="margin-top:18px;">Marque o seu próximo momento em
+      <a href="${siteUrl()}/agendar" style="color:${COLORS.malva};">${siteUrl()}/agendar</a></p>
+    <p>Até breve,<br><strong>${escapeHtml(s.ownerName)}</strong> — ${escapeHtml(s.brandName)}</p>`;
+  return sendEmail({
+    to,
+    subject: `[prévia] ${s.brandName} — ${subject}`,
+    html: emailShell(subject, body, FOOTER_PUBLICIDADE),
+  });
+}
+
+function nl2br(s: string): string {
+  return s.replace(/\n/g, "<br>");
+}
+
 function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")

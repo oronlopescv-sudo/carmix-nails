@@ -11,6 +11,7 @@ import {
   CalendarClock,
   Images,
   MessageSquareHeart,
+  Megaphone,
   Settings,
   LogOut,
   ExternalLink,
@@ -28,6 +29,7 @@ const NAV = [
   { href: "/admin/horarios", label: "Horários", icon: CalendarClock },
   { href: "/admin/galeria", label: "Galeria", icon: Images },
   { href: "/admin/testemunhos", label: "Testemunhos", icon: MessageSquareHeart },
+  { href: "/admin/publicidade", label: "Publicidade", icon: Megaphone },
   { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 

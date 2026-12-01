@@ -19,27 +19,27 @@ enum Role {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
+  id           String     @id @default(cuid())
+  email        String     @unique
   passwordHash String
   name         String
-  role         Role      @default(ADMIN)
-  isActive     Boolean   @default(true)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  role         Role       @default(ADMIN)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
   sessions     Session[]
   auditLogs    AuditLog[]
 }
 
 model Session {
-  id        String     @id @default(cuid())
-  tokenHash String     @unique
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
   userId    String
-  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   ip        String?
   userAgent String?
   expiresAt DateTime
-  createdAt DateTime   @default(now())
+  createdAt DateTime @default(now())
 
   @@index([userId])
 }
@@ -95,7 +95,7 @@ model Service {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  appointments        Appointment[]
+  appointments         Appointment[]
   professionalServices ProfessionalService[]
 
   @@index([isActive, sortOrder])
@@ -144,26 +144,26 @@ model Availability {
 }
 
 enum BlockType {
-  PAUSE    // pausa pontual num dia
+  PAUSE // pausa pontual num dia
   VACATION // férias
-  HOLIDAY  // feriado
-  CLOSURE  // encerramento excepcional
-  BLOCK    // bloqueio manual
+  HOLIDAY // feriado
+  CLOSURE // encerramento excepcional
+  BLOCK // bloqueio manual
 }
 
 // Bloqueio de disponibilidade. professionalId nulo = aplica-se a todo o estúdio.
 // startMinute/endMinute nulos = dia completo.
 model BlockedPeriod {
-  id             String       @id @default(cuid())
+  id             String        @id @default(cuid())
   professionalId String?
   professional   Professional? @relation(fields: [professionalId], references: [id], onDelete: Cascade)
-  type           BlockType    @default(BLOCK)
-  startDate      DateTime     @db.Date
-  endDate        DateTime     @db.Date
+  type           BlockType     @default(BLOCK)
+  startDate      DateTime      @db.Date
+  endDate        DateTime      @db.Date
   startMinute    Int?
   endMinute      Int?
   reason         String?
-  createdAt      DateTime     @default(now())
+  createdAt      DateTime      @default(now())
 
   @@index([startDate, endDate])
   @@index([professionalId])
@@ -172,14 +172,14 @@ model BlockedPeriod {
 // ── Clientes e marcações ─────────────────────────────────────────────────────
 
 model Customer {
-  id          String        @id @default(cuid())
-  name        String
-  phone       String
-  email       String?
-  notes       String?       @db.Text
-  consentAt   DateTime?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id           String        @id @default(cuid())
+  name         String
+  phone        String
+  email        String?
+  notes        String?       @db.Text
+  consentAt    DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
   appointments Appointment[]
 
   @@index([phone])
@@ -212,24 +212,24 @@ enum EventType {
 }
 
 model Appointment {
-  id              String           @id @default(cuid())
-  reference       String           @unique
-  customerId      String
-  customer        Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  serviceId       String
-  service         Service          @relation(fields: [serviceId], references: [id], onDelete: Restrict)
-  professionalId  String
-  professional    Professional     @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  id             String            @id @default(cuid())
+  reference      String            @unique
+  customerId     String
+  customer       Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  serviceId      String
+  service        Service           @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  professionalId String
+  professional   Professional      @relation(fields: [professionalId], references: [id], onDelete: Restrict)
   // Momentos em UTC
-  startAt         DateTime
-  endAt           DateTime
-  status          AppointmentStatus @default(PENDING)
+  startAt        DateTime
+  endAt          DateTime
+  status         AppointmentStatus @default(PENDING)
   // Preço do serviço no momento da marcação (centavos)
-  priceAtBooking  Int
-  notes           String?          @db.Text
-  cancelReason    String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  priceAtBooking Int
+  notes          String?           @db.Text
+  cancelReason   String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   events AppointmentEvent[]
 
@@ -240,13 +240,13 @@ model Appointment {
 }
 
 model AppointmentEvent {
-  id            String     @id @default(cuid())
+  id            String      @id @default(cuid())
   appointmentId String
   appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
   type          EventType
-  actor         EventActor @default(SYSTEM)
+  actor         EventActor  @default(SYSTEM)
   description   String?
-  createdAt     DateTime   @default(now())
+  createdAt     DateTime    @default(now())
 
   @@index([appointmentId, createdAt])
 }
@@ -266,13 +266,13 @@ model GalleryImage {
 }
 
 model Review {
-  id          String   @id @default(cuid())
+  id           String    @id @default(cuid())
   customerName String
-  rating      Int
-  text        String   @db.Text
-  isPublished Boolean  @default(false)
-  reviewedAt  DateTime?
-  createdAt   DateTime @default(now())
+  rating       Int
+  text         String    @db.Text
+  isPublished  Boolean   @default(false)
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
 
   @@index([isPublished])
 }
@@ -280,17 +280,17 @@ model Review {
 // ── Configuração da marca (linha única, id = 1) ─────────────────────────────
 
 model BusinessSettings {
-  id Int      @id @default(1)
+  id Int @id @default(1)
 
   // Marca / conteúdo
-  brandName    String  @default("Carmix Nails")
-  ownerName    String  @default("Carmo Gomes")
-  tagline      String?
-  heroTitle    String?
-  heroSubtitle String?
-  heroImageUrl String?
-  aboutTitle   String?
-  aboutText    String? @db.Text
+  brandName     String  @default("Carmix Nails")
+  ownerName     String  @default("Carmo Gomes")
+  tagline       String?
+  heroTitle     String?
+  heroSubtitle  String?
+  heroImageUrl  String?
+  aboutTitle    String?
+  aboutText     String? @db.Text
   aboutImageUrl String?
 
   // Contacto
@@ -305,21 +305,36 @@ model BusinessSettings {
   tiktok    String?
 
   // Agendamento
-  timezone             String  @default("Atlantic/Cape_Verde")
-  currency             String  @default("CVE")
-  slotIntervalMinutes  Int     @default(15)
-  minLeadMinutes       Int     @default(60)
-  maxLeadDays          Int     @default(60)
-  autoConfirm          Boolean @default(false)
-  bookingEnabled       Boolean @default(true)
-  minCancelHours       Int     @default(24)
-  allowReschedule      Boolean @default(true)
-  cancelPolicyText     String? @db.Text
-  servicesNote         String? @db.Text
+  timezone            String  @default("Atlantic/Cape_Verde")
+  currency            String  @default("CVE")
+  slotIntervalMinutes Int     @default(15)
+  minLeadMinutes      Int     @default(60)
+  maxLeadDays         Int     @default(60)
+  autoConfirm         Boolean @default(false)
+  bookingEnabled      Boolean @default(true)
+  minCancelHours      Int     @default(24)
+  allowReschedule     Boolean @default(true)
+  cancelPolicyText    String? @db.Text
+  servicesNote        String? @db.Text
 
   // SEO
   seoTitle       String?
   seoDescription String?
 
   updatedAt DateTime @updatedAt
+}
+
+// Campanhas de publicidade enviadas no painel aos clientes com marcações.
+// Guardam o que foi enviado e quantos e-mails chegaram — nada fica por registar.
+model Campaign {
+  id           String  @id @default(cuid())
+  subject      String
+  body         String  @db.Text
+  recipients   Int
+  sent         Int
+  failed       Int
+  failedEmails String? @db.Text
+  sentBy       String?
+
+  createdAt DateTime @default(now())
 }

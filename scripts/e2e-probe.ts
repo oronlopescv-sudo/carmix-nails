@@ -109,18 +109,25 @@ async function main() {
   const adminPages = [
     "/admin", "/admin/agendamentos?view=day", "/admin/agendamentos?view=week", "/admin/agendamentos?view=month",
     "/admin/servicos", "/admin/clientes", "/admin/profissionais", "/admin/horarios", "/admin/galeria",
-    "/admin/testemunhos", "/admin/configuracoes", "/admin/agendamentos?q=Cliente+Teste",
+    "/admin/testemunhos", "/admin/publicidade", "/admin/configuracoes", "/admin/agendamentos?q=Cliente+Teste",
   ];
   let adminOk = true;
   for (const p of adminPages) {
     const res = await fetch(BASE + p, { headers: { cookie }, redirect: "manual" });
     const ok = res.status === 200 && res.headers.get("content-type")?.includes("text/html");
+    if (ok && p === "/admin/publicidade") {
+      const html = await res.text();
+      if (!html.includes("Publicidade") || !html.includes("Nova novidade")) {
+        console.error("  ✗ /admin/publicidade → sem conteúdo da página");
+        adminOk = false;
+      }
+    }
     if (!ok) {
       console.error(`  ✗ ${p} → ${res.status}`);
       adminOk = false;
     }
   }
-  console.log(adminOk ? "✓ 12 páginas admin com sessão → 200" : "✗ páginas admin com falha");
+  console.log(adminOk ? `✓ ${adminPages.length} páginas admin com sessão → 200` : "✗ páginas admin com falha");
   if (!adminOk) process.exitCode = 1;
 
   const publicRef = await fetch(`${BASE}/reserva/${ref}`, { redirect: "manual" });

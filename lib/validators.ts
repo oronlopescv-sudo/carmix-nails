@@ -208,6 +208,11 @@ export const galleryCreateSchema = galleryRowSchema.omit({ id: true }).extend({
     .startsWith("/", "URL da imagem tem de ser interno"),
 });
 
+export const campaignSchema = z.object({
+  subject: z.string().trim().min(3, "Escreva o assunto da novidade").max(120),
+  message: z.string().trim().min(10, "Escreva a mensagem (ao menos uma frase)").max(3000),
+});
+
 export const settingsSchema = z.object({
   brandName: z.string().trim().min(2).max(80),
   ownerName: z.string().trim().min(2).max(80),
