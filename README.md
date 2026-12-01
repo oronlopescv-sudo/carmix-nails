@@ -93,3 +93,7 @@ npx tsx scripts/e2e-probe.ts  # com o servidor em 3000: marca real, conflito, se
 ```
 
 O probe cria e limpa os próprios dados de teste (cliente "Cliente Teste").
+## 01-12 — galeria da home em carrossel
+
+A secção "A Nossa Galeria" desliza (setas, pontos, avanço automático, deslize no telemóvel)
+e mostra todas as fotos visíveis da galeria, não só as primeiras 4.
