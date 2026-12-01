@@ -102,6 +102,7 @@ export default async function AgendarPage() {
             id: p.id,
             name: p.name,
             title: p.title,
+            imageUrl: p.imageUrl,
             serviceIds: servicesByPro.get(p.id) ?? [],
           }))}
           currency={s.currency}

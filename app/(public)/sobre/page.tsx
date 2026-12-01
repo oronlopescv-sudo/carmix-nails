@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { CalendarCheck, Sparkles, Heart, ShieldCheck } from "lucide-react";
 import { getSettings } from "@/lib/settings";
-import { getPublishedReviews } from "@/lib/queries";
+import { getPublishedReviews, getActiveProfessionals } from "@/lib/queries";
 import { Reveal } from "@/components/ui/Reveal";
 import { GoldDivider } from "@/components/ui/Waves";
 
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 export default async function SobrePage() {
   const s = await getSettings();
   const reviews = await getPublishedReviews(3);
+  const equipa = await getActiveProfessionals();
 
   return (
     <div className="mx-auto max-w-4xl px-4 pb-20 pt-12 sm:px-6">
@@ -79,6 +80,39 @@ export default async function SobrePage() {
           </ul>
         </Reveal>
       </div>
+
+      {equipa.length > 0 && (
+        <Reveal>
+          <section className="mt-16">
+            <h2 className="mt-10 text-center font-script text-[44px] text-bordo sm:text-[50px]">Minha equipa</h2>
+            <p className="mx-auto mt-2 max-w-md text-center text-[14px] text-tinta-soft">
+              As mãos que vão cuidar de você — conheça quem trabalha na Carmix Nails.
+            </p>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {equipa.map((p) => (
+                <article key={p.id} className="overflow-hidden rounded-[1.5rem] bg-casca shadow-sm ring-1 ring-nude">
+                  <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-nude via-casca to-dourado-light/40">
+                    {p.imageUrl ? (
+                      <Image src={p.imageUrl} alt={p.title ? `${p.name} — ${p.title}` : p.name} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />
+                    ) : (
+                      <div className="absolute inset-0 grid place-items-center">
+                        <span className="grid h-24 w-24 place-items-center rounded-full bg-bordo font-display text-3xl text-creme shadow-md ring-4 ring-dourado/30">
+                          {p.name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5">
+                    <p className="font-display text-[18px] text-bordo">{p.name}</p>
+                    {p.title && <p className="mt-1 text-[13px] uppercase tracking-[0.16em] text-malva">{p.title}</p>}
+                    {p.description && <p className="mt-3 text-[13.5px] leading-relaxed text-tinta-soft">{p.description}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        </Reveal>
+      )}
 
       {reviews.length > 0 && (
         <Reveal>

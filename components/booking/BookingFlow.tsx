@@ -5,6 +5,7 @@
 // revalidadas no servidor em createBookingAction.
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 import { ArrowLeft, Check, Scissors, CalendarHeart, Loader2 } from "lucide-react";
@@ -23,7 +24,7 @@ export type ServiceOption = {
   priceMax: number | null;
   durationMin: number;
 };
-export type ProOption = { id: string; name: string; title: string | null };
+export type ProOption = { id: string; name: string; title: string | null; imageUrl: string | null };
 
 type FormValues = {
   name: string;
@@ -470,8 +471,12 @@ export default function BookingFlow({
                 }}
                 className="group flex items-center gap-4 rounded-2xl bg-creme px-5 py-4 text-left ring-1 ring-nude transition hover:ring-malva-soft"
               >
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-nude font-display text-[14px] text-bordo">
-                  {p.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")}
+                <span className="relative grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-nude font-display text-[14px] text-bordo">
+                  {p.imageUrl ? (
+                    <Image src={p.imageUrl} alt={p.name} fill sizes="40px" className="object-cover" />
+                  ) : (
+                    p.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("")
+                  )}
                 </span>
                 <span>
                   <span className="block text-[15px] font-medium text-tinta group-hover:text-bordo">{p.name}</span>

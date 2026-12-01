@@ -86,7 +86,7 @@ export default async function AgendamentosPage({ searchParams }: Params) {
     db.professional.findMany({
       where: { isActive: true },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, title: true },
+      select: { id: true, name: true, title: true, imageUrl: true },
     }),
     db.professionalService.findMany({ select: { professionalId: true, serviceId: true } }),
   ]);
@@ -96,7 +96,7 @@ export default async function AgendamentosPage({ searchParams }: Params) {
     list.push(l.serviceId);
     serviceIdsByPro.set(l.professionalId, list);
   }
-  const dialogProfessionals = dialogPros.map((p) => ({ ...p, serviceIds: serviceIdsByPro.get(p.id) ?? [], isActive: true }));
+  const dialogProfessionals = dialogPros.map((p) => ({ ...p, imageUrl: p.imageUrl, serviceIds: serviceIdsByPro.get(p.id) ?? [], isActive: true }));
 
   const baseLink = (over: Record<string, string>) => {
     const params = new URLSearchParams({ view, date: dayISO(anchor) });
