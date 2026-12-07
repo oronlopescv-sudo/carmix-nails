@@ -34,14 +34,15 @@ async function waChamar(rota: string, corpo: Record<string, unknown>): Promise<{
   return { status: r.status, dados };
 }
 
-export async function estadoWhatsappAction(): Promise<ActionResult<{ estado: string }>> {
+export async function estadoWhatsappAction(): Promise<ActionResult<{ estado: string; qr: string | null }>> {
   const user = await getAuthUser();
   if (!user) return { ok: false, error: "Sessão expirada. Entre novamente." };
   const { status, dados } = await waChamar("/wa/painel/estado", {});
   if (status !== 200) {
     return { ok: false, error: String(dados.erro || `O servidor de envio respondeu ${status}.`) };
   }
-  return { ok: true, estado: String(dados.estado || "desconhecido") };
+  const qr = typeof dados.qr === "string" ? dados.qr : null;
+  return { ok: true, estado: String(dados.estado || "desconhecido"), qr };
 }
 
 export async function ligarWhatsappAction(): Promise<ActionResult<{ estado: string; qr: string | null }>> {

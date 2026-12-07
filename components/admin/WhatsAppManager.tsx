@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import QRCode from "qrcode";
 import { MessageCircle, QrCode, Send, Eye, CircleDot } from "lucide-react";
 import {
   ligarWhatsappAction,
@@ -75,6 +76,9 @@ export default function WhatsAppManager({
     timerRef.current = setInterval(async () => {
       voltas += 1;
       const r = await estadoWhatsappAction();
+      if (r.ok && typeof r.qr === "string" && r.qr.length > 60) {
+        pintarQr(r.qr);
+      }
       if (r.ok && r.estado === "conectada") {
         setEstado({ ok: true, estado: "conectada" });
         setQr(null);
@@ -92,6 +96,13 @@ export default function WhatsAppManager({
 
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
 
+  function pintarQr(cru: string) {
+    if (cru.startsWith("data:")) { setQr(cru); return; }
+    QRCode.toDataURL(cru, { margin: 1, width: 240, errorCorrectionLevel: "L" })
+      .then((url) => setQr(url))
+      .catch(() => setQr(null));
+  }
+
   function pedirQr() {
     if (busy) return;
     setBusy("liga");
@@ -106,7 +117,7 @@ export default function WhatsAppManager({
         setEstado({ ok: true, estado: r.estado });
         if (r.qr) {
           setAviso({ bom: true, texto: "Lê este QR com o telemóvel do número do Carmix (WhatsApp » Dispositivos ligados » Ligar um dispositivo)." });
-          setQr(r.qr.startsWith("data:") ? r.qr : `data:image/png;base64,${r.qr}`);
+          pintarQr(r.qr);
         } else {
           setAviso({ bom: true, texto: "O servidor respondeu sem QR — tenta outra vez dentro de um momento." });
         }
