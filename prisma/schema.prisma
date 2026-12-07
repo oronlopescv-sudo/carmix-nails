@@ -178,6 +178,8 @@ model Customer {
   email        String?
   notes        String?       @db.Text
   consentAt    DateTime?
+  // Opt-out do canal WhatsApp («nao-receber?token=…»): deixa de receber novidades
+  waOptOutAt   DateTime?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
   appointments Appointment[]
@@ -334,6 +336,20 @@ model Campaign {
   sent         Int
   failed       Int
   failedEmails String? @db.Text
+  sentBy       String?
+
+  createdAt DateTime @default(now())
+}
+
+// Campanhas de novidades enviadas pelo WhatsApp (número do estúdio ligado no painel).
+// Mesmo registo honesto do e-mail: quantas partiram, quantas chegaram, quais falharam.
+model WaCampaign {
+  id           String  @id @default(cuid())
+  message      String  @db.Text
+  recipients   Int
+  sent         Int
+  failed       Int
+  failedPhones String? @db.Text
   sentBy       String?
 
   createdAt DateTime @default(now())
