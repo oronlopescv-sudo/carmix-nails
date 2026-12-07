@@ -167,7 +167,8 @@ export default function WhatsAppManager({
         </div>
         <p className="mt-2 text-[12.5px] text-tinta-soft">
           Lê o QR uma vez com o WhatsApp do número do estúdio e o servidor fica a mandar por ele. A sessão pode cair
-          (mudança de telemóvel, WhatsApp desligado nesse dia) — basta ligar de novo aqui.
+          (mudança de telemóvel, WhatsApp desligado nesse dia) — basta ligar de novo aqui. Com o número ligado, as
+          marcações ganham aviso de imediato e <strong className="text-tinta">lembrete automático 20 minutos antes</strong>.
         </p>
         {qr ? (
           <div className="mt-4 flex flex-col items-center gap-2">

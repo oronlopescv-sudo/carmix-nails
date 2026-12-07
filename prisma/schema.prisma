@@ -229,6 +229,8 @@ model Appointment {
   // Preço do serviço no momento da marcação (centavos)
   priceAtBooking Int
   notes          String?           @db.Text
+  // Aviso de WhatsApp enviado ~20 minutos antes desta marcação (nulo = falta)
+  waLembreteEm   DateTime?
   cancelReason   String?
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt

@@ -8,6 +8,7 @@
 //  3. verificação extra de sobreposição directa no SQL.
 
 import { db } from "@/lib/db";
+import { waAvisoMarcao } from "@/lib/wa";
 import { getDaySlots } from "@/lib/availability";
 import type { SettingsLike } from "@/lib/availability";
 import {
@@ -47,7 +48,7 @@ type ApptFull = Appointment & {
 const apptFullInclude = {
   service: { select: { name: true, gapAfterMinutes: true } },
   professional: { select: { name: true } },
-  customer: { select: { name: true, email: true, phone: true } },
+  customer: { select: { id: true, name: true, email: true, phone: true } },
 } as const;
 
 async function lockForProfessional(
@@ -76,6 +77,7 @@ export type CreateBookingInput = {
 export async function createBooking(input: CreateBookingInput): Promise<{
   appointment: ApptFull;
   emails: { sent: boolean };
+  whatsapp: { tentou: boolean; enviado: boolean; motivo?: string };
 }> {
   const settings = await getSettings();
   if (input.context === "CUSTOMER" && !settings.bookingEnabled) {
@@ -262,7 +264,19 @@ export async function createBooking(input: CreateBookingInput): Promise<{
   await mailBookingAdminNotice(created);
   const emailsOk = createdMail.sent;
 
-  return { appointment: created, emails: { sent: emailsOk } };
+  // Aviso por WhatsApp no momento da marcação — se o número do estúdio
+  // estiver ligado; falha aqui não toca na marcação nem nos e-mails.
+  let whatsapp: { tentou: boolean; enviado: boolean; motivo?: string } = { tentou: false, enviado: false, motivo: "sem-configuracao" };
+  try {
+    whatsapp = await waAvisoMarcao(created);
+    if (!whatsapp.tentou || !whatsapp.enviado) {
+      console.log("[carmix] WhatsApp da marcação", created.reference, whatsapp.motivo ?? "ok");
+    }
+  } catch (waErr) {
+    console.error("[carmix] WhatsApp da marcação falhou:", waErr);
+  }
+
+  return { appointment: created, emails: { sent: emailsOk }, whatsapp };
 }
 
 // ── Consulta pública por código de reserva ───────────────────────────────────
